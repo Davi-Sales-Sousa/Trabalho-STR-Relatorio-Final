@@ -1,22 +1,28 @@
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
-% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
 \usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{algorithmic}
 \usepackage{graphicx}
 \usepackage{textcomp}
-\usepackage{caption}
-\captionsetup[table]{labelfont=normalfont,textfont=normalfont}
 \usepackage{xcolor}
 \usepackage{hyperref}
 \usepackage{float}
 \usepackage{tikz} 
 \usepackage{booktabs}
+\usepackage[brazil]{babel}
+\usepackage{microtype}
 \usetikzlibrary{positioning, arrows.meta, shapes.geometric}
+
+% Diretório padrão dos gráficos (extraídos de gráficos.zip)
+\graphicspath{{gráficos/}}
 
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
 		T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
 \begin{document}
 
 \title{Controle de sala climatizada\\
@@ -50,73 +56,61 @@
 \maketitle
 
 \begin{abstract}
-	
-	Este trabalho o desenvolvimento da solução para o problema de regulação do clima ambiente baseada nos princípios de sistemas de tempo real. A solução implementada é composta por um sistema com um sensor de umidade do ar e temperatura e dois atuadores: um umidificador de ar, ventilador 12V, visor LCD para verificar status, botões para interação com o sistema e um arduino uno para controle e execução das tarefas. Tal implementação é feita em escala reduzida por praticidade e disponibilidade de materiais, entretando, os conceitos de modelagem utilizados podem ser extrapolados para uma versão em tamanho real. 
+Este trabalho apresenta o desenvolvimento da solução para o problema de regulação do clima ambiente baseada nos princípios de sistemas de tempo real. A solução implementada é composta por um sensor de umidade relativa e temperatura do ar (DHT22), dois atuadores (um umidificador ultrassônico e um ventilador DC de 12~V), um visor LCD 16x2 para monitoramento de status, botões táteis para interação local e uma placa Arduino Uno R3 para controle e escalonamento das tarefas. Tal implementação é realizada em escala reduzida por praticidade e disponibilidade de materiais; entretanto, os conceitos de modelagem e análise temporal utilizados podem ser extrapolados para uma versão em tamanho real.
 \end{abstract}
 
 \begin{IEEEkeywords}
-	Tempo Real, climatização, automação, controle.
+Tempo Real, climatização, automação, controle, Arduino.
 \end{IEEEkeywords}
 
 \section{Objetivos}
-Este artigo tem o objetivo de apresentar o processo de desenvolvimento de uma aplicação prática dos conceitos apresentados na disciplina de Sistemas de Tempo Real ministrada pelo professor Dr. Flavio de Barros Vidal, aplicados na resolução do problema de climatização de uma sala Este trabalho representa a segunda etapa do projeto onde será apresentado todo o processo de solução utilizado para colocar em prática o que foi definido na primeira etapa, desde a modelagem até a implementação do sistema.
+Este artigo tem o objetivo de apresentar o processo de desenvolvimento de uma aplicação prática dos conceitos abordados na disciplina de Sistemas em Tempo Real, ministrada pelo professor Dr. Flavio de Barros Vidal, aplicados à resolução do problema de climatização de uma sala. Este trabalho representa a segunda etapa do projeto, na qual é detalhado todo o processo de implementação utilizado para colocar em prática o que foi especificado na primeira etapa, desde a modelagem das tarefas até a validação experimental e análise temporal do sistema.
 
 \section{Introdução}
 
-O desenvolvimento de sistemas destinados à melhoria das condições térmicas de ambientes internos requer o devido entendimento de todos os fenômenos físicos envolvidos como transferências de calor e massa, ventilação, umidificação do ar, bem como dos fatores que influenciam a percepção de conforto térmico humano. A utilização conjunta de dispositivos de ventilação e umidificação permite modificar determinadas condições ambientais, promovendo alterações nas trocas térmicas entre o corpo humano e o ambiente e consequentemente permitindo mudar o ambiente de um estado A menos favorável para um estado B mais favorável para um determinado grupo de pessoas que esteja no mesmo.
+O desenvolvimento de sistemas destinados à melhoria das condições térmicas de ambientes internos requer o devido entendimento dos fenômenos físicos envolvidos, como transferências de calor e massa, ventilação e umidificação do ar, bem como dos fatores que influenciam a percepção de conforto térmico humano. A utilização conjunta de dispositivos de ventilação e umidificação permite modificar determinadas condições ambientais, promovendo alterações nas trocas térmicas entre o corpo humano e o meio e, consequentemente, conduzindo o ambiente de um estado inicial menos favorável para uma condição de maior conforto aos ocupantes.
 
-Como discutido na parte um do projeto, o sistema que foi desenvolvido trata-se de um sistema de climatização de sala de tempo real composto de um sensor e atuadores que visam melhorar o conforto térmico ambiente de acordo com a percepção humana. A seguir serão apresentados os fundamentos para a compreensão do funcionamento do sistema.
+Como discutido na primeira parte do projeto, o sistema desenvolvido consiste em uma malha de climatização de sala em tempo real composta por sensoriamento ambiental e atuação discreta voltados ao bem-estar térmico. A seguir são apresentados os fundamentos físicos e fisiológicos que norteiam o funcionamento do sistema.
 
 \subsection{Conforto térmico} 
 
 O conforto térmico pode ser definido como uma condição de satisfação do indivíduo em relação ao ambiente no qual está inserido. Essa condição está associada ao equilíbrio entre a energia térmica produzida pelo metabolismo humano e a energia transferida entre o corpo e o ambiente.
 
-A avaliação do conforto térmico envolve seis parâmetros fundamentais: temperatura do ar, temperatura radiante média, umidade do ar, velocidade do ar, atividade metabólica e isolamento térmico proporcionado pelo o traje que o usuário usa no momento.
+A avaliação do conforto térmico envolve seis parâmetros fundamentais: temperatura do ar, temperatura radiante média, umidade do ar, velocidade do ar, atividade metabólica e isolamento térmico proporcionado pelo traje utilizado pelo ocupante.
 
-Dentre esses parâmetros apresentados, a temperatura, a umidade relativa do ar e a velocidade do ar são relevantes para o sistema proposto, uma vez que podem ser influenciadas, direta ou indiretamente, pela atuação do ventilador e do umidificador.
+Dentre esses parâmetros, a temperatura, a umidade relativa e a velocidade do ar são diretamente relevantes para o sistema proposto, uma vez que podem ser moduladas pela atuação coordenada do ventilador e do umidificador.
 
-O aumento da velocidade do ar favorece, em determinadas condições ambientais, a dissipação de calor corporal por convecção e evaporação do suor. Dessa forma, a utilização do ventilador pode proporcionar melhorias na sensação térmica dos indivíduos dentro de uma sala mesmo quando não ocorre uma redução significativa da temperatura do ambiente.
+O aumento da velocidade do ar favorece, em determinadas condições ambientais, a dissipação de calor corporal por convecção e evaporação do suor. Dessa forma, a utilização do ventilador proporciona melhorias na sensação térmica dos indivíduos dentro de uma sala mesmo quando não ocorre uma redução expressiva da temperatura de bulbo seco.
 
-A umidade relativa, por sua vez, influencia a capacidade de evaporação do suor. Em ambientes com elevada umidade, a evaporação tende a ser dificultada, comprometendo um dos mecanismos naturais de regulação térmica do organismo. Já em no caso de ambientes excessivamente secos, podem ocorrer desconfortos associados ao ressecamento das mucosas.
+A umidade relativa, por sua vez, influencia a capacidade de evaporação do suor. Em ambientes com elevada umidade, a evaporação tende a ser dificultada, comprometendo um dos mecanismos naturais de regulação térmica do organismo. Já no caso de ambientes excessivamente secos, podem ocorrer desconfortos associados ao ressecamento das mucosas.
 
 \subsection{Transferência de calor e ventilação}
 
-A transferência de calor consiste no transporte de energia térmica, devido a diferenças de temperatura, do corpo mais quente para o mais frio. Os mecanismos fundamentais associados a esse fenômeno são a condução, a convecção e a radiação.
+A transferência de calor consiste no transporte de energia térmica, devido a diferenças de temperatura, do corpo mais quente para o mais frio, ocorrendo por condução, convecção e radiação.
 
-No caso do sistema proposto, ocorre a transferência de calor por convecção devido à utilização de um ventilador como elemento atuador. A convecção está associada à transferência de energia térmica entre uma superfície e um fluido em movimento. Quando esse movimento é promovido por agentes externos, tais como ventiladores, o processo é denominado convecção forçada.
-
-Além da transferência de calor por convecção, a circulação do ar pode favorecer a evaporação do suor presente na superfície corporal, contribuindo para a dissipação de energia térmica.
-
-Neste sentido o controle de velocidade do ventilador permite modificar a forma como essa convecção forçada acontece, consequentemente influenciando na melhoria das condições climáticas percebidas pelos indivíduos presentes no ambiente.
+No sistema proposto, explora-se a transferência de calor por convecção forçada mediante o acionamento do ventilador. Além de remover calor sensível da superfície corporal pelo escoamento do fluido, a circulação de ar acelera a evaporação do suor, potencializando a dissipação de calor latente e melhorando a sensação térmica percebida.
 
 \subsection{Umidificação e resfriamento evaporativo}
 
-A umidificação consiste no processo de aumento da quantidade de vapor de água presente no ar. A depender da tecnologia utilizada esse processo pode ocorrer por evaporação direta, atomização de água ou introdução de vapor no ambiente.
+A umidificação consiste no aumento da concentração de vapor de água presente no ar, podendo ocorrer por evaporação direta, atomização ou nebulização ultrassônica. Durante a vaporização, a água absorve calor latente do ar adjacente para realizar a transição da fase líquida para a gasosa, promovendo uma redução da temperatura de bulbo seco caracterizada como resfriamento evaporativo.
 
-Durante a vaporização, a água necessita absorver energia para realizar a transição da fase líquida para a fase gasosa. Quando essa energia é fornecida pelo ar e/ou pelos corpos presentes no ambiente, pode ocorrer uma redução da temperatura de bulbo seco do ar, caracterizando um processo de resfriamento evaporativo.
-
-A atuação conjunta do ventilador e do umidificador no ambiente pode favorecer a distribuição da umidade e intensificar os processos de transferência de calor e massa. Contudo, o aumento excessivo da umidade pode comprometer o conforto térmico dos ocupantes.
+A atuação conjunta do ventilador e do umidificador favorece a homogeneização da umidade no ambiente e intensifica os processos de transferência de calor e massa, desde que respeitados os limites superiores de umidade para não comprometer o conforto térmico.
 
 \subsection{Influência da temperatura da água na climatização}
 
-A utilização de água inicialmente refrigerada no processo de umidificação introduz um mecanismo adicional de absorção de energia térmica, associado à diferença de temperatura entre a água e o ambiente.
-
-Enquanto a temperatura da água permanece inferior à temperatura do ar, existe potencial para a transferência de calor sensível do ambiente para a água, independentemente da ocorrência de mudança de fase.
+A utilização de água inicialmente refrigerada no reservatório do umidificador introduz um mecanismo adicional de absorção de energia térmica, associado ao gradiente de temperatura entre a água e o ar ambiente, promovendo troca de calor sensível complementar à mudança de fase.
 
 \subsection{Percepção térmica humana}
 
-A percepção térmica resulta da interação entre o ambiente e os indivíduos presentes no mesmo. A adaptação ao ambiente e as preferências pessoais podem influenciar a avaliação de conforto, de modo que indivíduos expostos às mesmas condições podem desejar diferentes intensidades de ventilação.
-
-No sistema proposto, o usuário avalia subjetivamente o efeito da ventilação e da umidificação sobre seu conforto. Essa percepção constitui uma fonte de realimentação complementar às medições de temperatura e umidade relativa. O usuário não atua apenas como elemento sensorial, mas também como responsável pela comparação entre a condição percebida e a condição desejada.
+A percepção térmica resulta da interação entre o ambiente e os indivíduos presentes no recinto. Como a adaptação e as preferências pessoais variam, o usuário atua não apenas como elemento sensorial, mas também como agente de realimentação ao ajustar manualmente os limiares desejados de temperatura e umidade conforme sua sensação de conforto.
 
 \section{Materiais e métodos}
 \subsection{Lista de Materiais} 
-De acordo com a solução proposta para o problema e as tarefas concebidas após análise uma lista preeliminar, chegou-se a uma lista preeliminar de materiais a serem utilizados na implementação do projeto, são eles a placa Arduino e todo o devkit para projeto, um sensor de temperatura e umidade DHT22, um display tela LCD para visualizar as informações do sistema, um módulo umidificador ultrassônico,um MOSFET para acionamento de potência, resistores, LEDs, uma protoboard para auxílio na montagem dos circuitos, jumpers e uma fonte 5V/12V para alimentar os elementos de potência.
-Conforme o avanço do projeto esta lista de materiais será melhorada e incrementada para satisfazer as necessidades.
+De acordo com a solução proposta e as restrições temporais levantadas na etapa de projeto, consolidou-se a seguinte lista de materiais para a montagem do protótipo físico: uma placa microcontroladora Arduino Uno R3 (ATmega328P), um sensor digital de temperatura e umidade DHT22, um display LCD 16x2 para visualização das variáveis e limiares, três botões táteis para interação local (IHM), um módulo relé de dois canais (5~V) com isolamento óptico para acionamento das cargas de potência, um ventilador DC de 12~V, um módulo umidificador ultrassônico (5~V), uma protoboard, cabos jumpers e fonte de alimentação externa de 5~V/12~V.
 
 \subsection{Descrição de tarefas}
 
-Cada tarefa possui uma estimativa de tempo de execução no pior caso (WCET) e diferentes tipos, \textit{triggers}, \textit{deadline}, período e classificação, algumas possuem também relação de exclusão mútua. Por isso, para uma melhor visualização e síntese dessas características foram criadas duas tabelas \ref{tab:tarefas} e \ref{tab:tarefas2}.
+Cada tarefa conceitual especificada na modelagem inicial possui uma estimativa de tempo de execução no pior caso (WCET), tipo de ativação, \textit{triggers}, \textit{deadline}, período e relação de exclusão mútua, conforme sintetizado nas Tabelas~\ref{tab:tarefas} e~\ref{tab:tarefas2}.
 
 \begin{table}[H]
 	\centering
@@ -124,24 +118,24 @@ Cada tarefa possui uma estimativa de tempo de execução no pior caso (WCET) e d
 		\hline
 		Tarefa & WCET & Tipo & Período & Deadline\\
 		\hline
-		1 & 0.2s& periódica& 2h& 1min \\
+		1 & 0,2 s & periódica & 2 h & 1 min \\
 		\hline
-		2 & 0.2s& aperiódica& não tem& 1min\\
+		2 & 0,2 s & aperiódica & não tem & 1 min\\
 		\hline
-		3 & 5s& esporádica& não tem& 50s\\
+		3 & 5 s & esporádica & não tem & 50 s\\
 		\hline
-		4 & 5s& aperiódica& não tem& 50s\\
+		4 & 5 s & aperiódica & não tem & 50 s\\
 		\hline
-		5 & 5s& esporádica& não tem& 50s\\
+		5 & 5 s & esporádica & não tem & 50 s\\
 		\hline
-		6 & 5s& esporádica& não tem& 50s\\
+		6 & 5 s & esporádica & não tem & 50 s\\
 		\hline
-		7 & 1s& periódica& 1h& 1min\\
+		7 & 1 s & periódica & 1 h & 1 min\\
 		\hline
-		8 & 1s& periódica& 1h& 1min\\
+		8 & 1 s & periódica & 1 h & 1 min\\
 		\hline
 	\end{tabular}
-	\caption{Classificação das tarefas com respeito aos respectivos WCETs, tipos de tarefas, períodos e deadlines}
+	\caption{Classificação das tarefas com respeito aos respectivos WCETs, tipos de tarefas, períodos e deadlines.}
 	\label{tab:tarefas}
 \end{table}
 
@@ -151,59 +145,58 @@ Cada tarefa possui uma estimativa de tempo de execução no pior caso (WCET) e d
 		\hline
 		Tarefa & Trigger & Ex. mútua \\
 		\hline
-		1 & Temporizador& Umidificador\\
+		1 & Temporizador & Umidificador\\
 		\hline
-		2 & Botão de desligar o umidificador& Umidificador\\
+		2 & Botão de desligar o umidificador & Umidificador\\
 		\hline
-		3 & Botão de ligar o ventilador& Ventilador\\
+		3 & Botão de ligar o ventilador & Ventilador\\
 		\hline
-		4 & Botão de desligar o ventilador& Ventilador\\
+		4 & Botão de desligar o ventilador & Ventilador\\
 		\hline
-		5 & Botão de aumentar a velodidade do ventilador& Ventilador\\
+		5 & Botão de aumentar a velocidade do ventilador & Ventilador\\
 		\hline
-		6 & Botão de diminuir a velocidade do ventilador& Ventilador\\
+		6 & Botão de diminuir a velocidade do ventilador & Ventilador\\
 		\hline
-		7 & Temporizador& Nenhuma\\
+		7 & Temporizador & Nenhuma\\
 		\hline
-		8 & Temporizador& Nenhuma\\
+		8 & Temporizador & Nenhuma\\
 		\hline
 	\end{tabular}
-	\caption{Classificação das tarefas com respeito ao respectivos triggers e exclusões mútuas}
+	\caption{Classificação das tarefas com respeito aos respectivos triggers e exclusões mútuas.}
 	\label{tab:tarefas2}
 \end{table}
 
-Abaixo encontra-se a descrição de cada tarefa.
+Abaixo encontra-se a descrição funcional de cada tarefa especificada:
 
 \subsubsection{Ligar o umidificador}
-O controlador envia um sinal (1) para o switch que aciona o umidificador e armazena esse sinal em uma flag que indica que o umidificador está ligado, e inicia um temporizador de x minutos, que servirá de gatilho para a tarefa "Desligar o umidificador", sendo o valor de x alterável e inicialmente igual a 20.
+O controlador envia um sinal lógico para o canal de acionamento do umidificador, armazena esse estado em uma \textit{flag} de controle e inicia um temporizador configurável (inicialmente de 20 minutos) que servirá de gatilho para seu desligamento.
 
 \subsubsection{Desligar o umidificador}
-O controlador confere a flag que inidica se o umidificador está ligado e, caso esteja, envia um sinal (0) para o switch que desaciona o umidificador e atualiza a flag para indicar que o umidificador está desligado.
+O controlador verifica a \textit{flag} de estado do umidificador e, caso esteja ativo, comuta o relé para interromper a alimentação do transdutor e atualiza a \textit{flag}.
 
 \subsubsection{Ligar o ventilador}
-O controlador confere a flag que indica se o ventilador está ligado e, caso não esteja, envia um pulso que aciona o botão "on/off" do controle remoto do ventilador para ligar o ventilador e atualiza a flag para indicar que o ventilador está ligado. 
+O controlador verifica a \textit{flag} do ventilador e, caso esteja desligado, aciona o respectivo canal de potência e atualiza a variável de estado.
 
 \subsubsection{Desligar o ventilador}
-O controlador confere a flag que indica se o ventilador está ligado e, caso esteja, envia um pulso que aciona o botão "on/off" do controle remoto para desligar o ventilador e atualiza a flag para indicar que o ventilador está desligado.
+O controlador verifica a \textit{flag} do ventilador e, caso esteja ligado, desenergiza o canal de potência e atualiza a variável de estado.
 
 \subsubsection{Aumentar a velocidade do ventilador}
-O controlador envia um pulso que aciona o botão "+" do controle remoto do ventilador, para aumentar a velocidade do ventilador.
+Envia comando de incremento para o estágio de ventilação, ajustando a intensidade da convecção forçada.
 
 \subsubsection{Diminuir a velocidade do ventilador}
-O controlador envia um pulso que aciona o botão "-" do controle remoto do ventilador, para diminuir a velocidade do ventilador.
+Envia comando de decremento para o estágio de ventilação, reduzindo a intensidade do fluxo de ar.
 
 \subsubsection{Ler o sensor de Temperatura}
-O controlador calcula o sinal médio recebido do sensor de temperatura em um intervalor de tempo t, alterável e com valor inicial de 100ms, transduz esse valor médio para um valor de temperatura, em graus celcius, armazena esse valor em uma lista com todas as medições aferidas, envia os sinais correspondentes para o diplay mostrar o valor de temperatura calculado e compara esse valor com Tmax, temperatura limite alterável e com valor inicial de 26ºC, e, caso exceda Tmax, engatilha uma subrotina com as tarefas "Ligar o umidificador" e "Ligar o ventilador".
+O controlador realiza a aquisição do sinal de temperatura, converte o valor para graus Celsius ($^\circ\text{C}$), atualiza o visor LCD e compara a leitura com o limiar $T_{\text{ref}}$ (inicialmente $26^\circ\text{C}$), engatilhando o acionamento dos atuadores caso o limite seja excedido.
 
 \subsubsection{Ler o sensor de Umidade}
-O controlador calcula o sinal médio recebido do sensor de umidade em um intervalor de tempo t, alterável e com valor inicial de 200ms, transduz esse valor médio para um valor percentual de umidade, armazena esse valor em uma lista com todas as medições aferidas, envia os sinais correspondentes para o diplay mostrar o valor de umidade calculado e compara esse valor com Umin, umidade limite alterável e com valor inicial de 40 pontos percentuais, e, caso seja inferior a Umin, coloca na fila a tarefa "Ligar o umidificador".
+O controlador realiza a aquisição da umidade relativa do ar (\%), atualiza o visor LCD e compara o valor medido com o limiar mínimo $U_{\text{ref}}$ (inicialmente $40\%$), solicitando a ativação do umidificador caso a umidade esteja abaixo da referência.
 
 \section{Resultados}
 
+A implementação física do protótipo em escala reduzida foi consolidada utilizando a plataforma \textbf{Arduino Uno R3} como unidade central de processamento e escalonamento das tarefas de tempo real, integrada ao sensor digital DHT22, a um visor LCD 16x2 em modo paralelo de 4 bits, a três botões táteis para configuração local dos limiares e a um módulo relé de dois canais para isolamento galvânico e acionamento das cargas de potência, conforme ilustrado na Fig.~\ref{fig:esquematico}. Todo o código-fonte, os dados brutos de telemetria e o conjunto completo de gráficos gerados estão disponíveis no repositório público do projeto\footnote{\url{https://github.com/Davi-Sales-Sousa/Trabalho-STR-Relatorio-Final}}.
 
-A implementação física do protótipo em escala reduzida foi consolidada utilizando a plataforma \textbf{Arduino Uno R3} como unidade central de processamento e escalonamento das tarefas de tempo real, integrada ao sensor digital DHT22, a um visor LCD 16x2 em modo paralelo de 4 bits, a três botões táteis para configuração local dos limiares e a um módulo relé de dois canais para isolamento galvânico e acionamento das cargas de potência, conforme ilustrado na Fig.~\ref{fig:esquematico}.
-
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \resizebox{\columnwidth}{!}{%
 \begin{tikzpicture}[
@@ -273,13 +266,13 @@ A implementação física do protótipo em escala reduzida foi consolidada utili
 
 Durante a operação contínua, o visor LCD exibe simultaneamente as variáveis ambientais medidas em tempo real (coluna à esquerda) e os valores de referência desejados ou limiares de acionamento (coluna à direita). Na linha superior apresenta-se a temperatura ($T_{\text{atual}} \Rightarrow T_{\text{ref}}$) e, na linha inferior, a umidade relativa do ar ($U_{\text{atual}} \Rightarrow U_{\text{ref}}$).
 
-As tarefas periódicas de aquisição (Tarefas 7 e 8) executaram a leitura do sensor DHT22 e a atualização do visor sem bloquear a resposta aos eventos aperiódicos e esporádicos gerados pelos botões táteis. Por meio dos botões físicos, o usuário pôde alterar dinamicamente os parâmetros $T_{\text{ref}}$ e $U_{\text{ref}}$ em passos discretos de $1{,}00^\circ\text{C}$ e $5{,}00\%$, respectivamente, validando a reconfiguração em tempo de execução prevista na especificação do sistema.
+As rotinas periódicas de aquisição executaram a leitura do sensor DHT22 e a atualização do visor sem bloquear a resposta aos eventos gerados pelos botões táteis. Por meio da IHM física, o usuário pôde alterar dinamicamente os parâmetros $T_{\text{ref}}$ e $U_{\text{ref}}$ em passos discretos de $1{,}00^\circ\text{C}$ e $5{,}00\%$, respectivamente, validando a reconfiguração em tempo de execução prevista na especificação do sistema.
 
 \subsection{Validação Experimental dos Atuadores}
 
 Para verificar a lógica de controle, a exclusão mútua e a resposta física da malha de climatização, conduziram-se ensaios em bancada divididos em três cenários sequenciais de operação, cujos resultados estão sintetizados na Tabela~\ref{tab:resultados_bancada}.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Estados operacionais observados nos testes de bancada do protótipo.}
 \label{tab:resultados_bancada}
@@ -306,18 +299,74 @@ Os comportamentos observados em cada etapa comprovam a aderência do sistema ao 
     \item \textbf{Atuação Higrométrica e Resposta do Ambiente (Cenário 3):} Mantendo o ventilador ativo, elevou-se o limiar $U_{\text{ref}}$ de $65{,}00\%$ até $80{,}00\%$. Ao ultrapassar a umidade medida ($71{,}90\% < 80{,}00\%$), o Arduino acionou o Canal 2 do relé, alimentando a placa controladora do transdutor piezoelétrico ultrassônico e iniciando a nebulização de água no reservatório. Durante aproximadamente 25~segundos de atuação contínua, o sensor DHT22 registrou a elevação gradual e efetiva da umidade relativa do ambiente de $71{,}90\%$ para $75{,}10\%$, comprovando o acoplamento físico entre a atuação e a variável controlada.
 \end{itemize}
 
-\subsection{Análise de Desempenho em Tempo Real}
+\subsection{Análise Temporal e Perfilamento de Execução das Tarefas}
 
-Sob a ótica de sistemas de tempo real, o escalonamento cíclico não-bloqueante implementado no Arduino Uno (baseado em temporização por hardware via \texttt{millis()}) garantiu que nenhuma tarefa excedesse seu respectivo \textit{deadline} (estabelecidos entre $50~\text{s}$ e $1~\text{min}$). A latência entre o acionamento físico dos botões táteis, a atualização do LCD e a comutação eletromecânica dos relés manteve-se na ordem de dezenas de milissegundos, valor substancialmente inferior às constantes de tempo térmicas e higrométricas do ambiente climatizado. Ademais, o uso de variáveis de estado (\textit{flags}) assegurou a exclusão mútua no acesso aos atuadores, impedindo conflitos lógicos entre comandos manuais e rotinas automáticas.
+Para implementação eficiente no microcontrolador ATmega328P do Arduino Uno, as oito tarefas conceituais da Tabela~\ref{tab:tarefas} foram consolidadas em quatro rotinas principais escalonadas de forma não-bloqueante por temporização de hardware (\texttt{millis()}): leitura dos sensores (\texttt{read\_sensor\_t}), leitura dos botões de entrada (\texttt{read\_input\_t}), atualização do visor LCD (\texttt{display\_t}) e controle de acionamento dos relés (\texttt{toggle\_fan\_hum\_t}). Realizou-se o perfilamento empírico do tempo de execução de cada rotina ao longo de múltiplos ciclos operacionais.
+
+A Fig.~\ref{fig:comparacao_tarefas} apresenta o comparativo global dos tempos de execução entre as quatro tarefas. Observa-se uma clara distinção entre as tarefas limitadas por protocolos de comunicação com periféricos (\texttt{read\_sensor\_t} e \texttt{display\_t}) e aquelas baseadas exclusivamente em leitura ou escrita direta de registradores digitais de E/S (\texttt{read\_input\_t} e \texttt{toggle\_fan\_hum\_t}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{gráficos/gráficos/comparacao_tarefas.png}
+\caption{Comparação global dos tempos de execução entre as quatro tarefas implementadas no firmware do Arduino Uno.}
+\label{fig:comparacao_tarefas}
+\end{figure}
+
+Por constituir a tarefa mais onerosa do sistema devido ao protocolo serial \textit{single-wire} do DHT22, a rotina \texttt{read\_sensor\_t} foi avaliada tanto em termos do seu pico máximo acumulado (\textit{High-Water Mark}, Fig.~\ref{fig:sensor_hwm}) quanto de sua evolução temporal (Fig.~\ref{fig:sensor_serie}). A curva de \textit{High-Water Mark} estabiliza-se rapidamente após as primeiras amostras, fornecendo uma estimativa empírica segura para o WCET real da tarefa, enquanto a série temporal demonstra ausência de deriva crescente ou bloqueios prolongados.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{gráficos/gráficos/read_sensor_t_hwm.png}
+\caption{Evolução do \textit{High-Water Mark} (WCET empírico) da tarefa de leitura do sensor DHT22 (\texttt{read\_sensor\_t}).}
+\label{fig:sensor_hwm}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{gráficos/gráficos/read_sensor_t_serie.png}
+\caption{Série temporal do tempo de execução da tarefa de aquisição ambiental (\texttt{read\_sensor\_t}).}
+\label{fig:sensor_serie}
+\end{figure}
+
+De modo análogo, a tarefa \texttt{display\_t} apresenta um teto bem definido no gráfico de \textit{High-Water Mark} (Fig.~\ref{fig:display_hwm}), refletindo o tempo determinístico necessário para a transmissão dos caracteres via barramento paralelo de 4 bits ao controlador HD44780 do LCD.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{gráficos/gráficos/display_t_hwm.png}
+\caption{Evolução do \textit{High-Water Mark} da tarefa de atualização do visor LCD 16x2 (\texttt{display\_t}).}
+\label{fig:display_hwm}
+\end{figure}
+
+Quanto às rotinas de interação e atuação, o histograma da tarefa \texttt{read\_input\_t} (Fig.~\ref{fig:input_hist}) evidencia uma distribuição fortemente concentrada em torno de valores mínimos, assegurando resposta imediata aos comandos do usuário sem interferir na periodicidade das demais tarefas. Já o diagrama de caixa (\textit{boxplot}) da tarefa \texttt{toggle\_fan\_hum\_t} (Fig.~\ref{fig:atuador_box}) confirma a baixa dispersão estatística na comutação dos pinos de controle do módulo relé, mesmo na presença de eventuais variações pontuais de execução.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{gráficos/gráficos/read_input_t_histograma.png}
+\caption{Histograma da distribuição dos tempos de execução da tarefa de varredura dos botões da IHM (\texttt{read\_input\_t}).}
+\label{fig:input_hist}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{gráficos/gráficos/toggle_fan_hum_t_boxplot.png}
+\caption{Distribuição e dispersão (\textit{boxplot}) do tempo de execução da tarefa de acionamento dos atuadores (\texttt{toggle\_fan\_hum\_t}).}
+\label{fig:atuador_box}
+\end{figure}
+
+Em todos os cenários analisados, os tempos máximos observados (\textit{High-Water Marks}) mantiveram-se ordens de grandeza abaixo dos \textit{deadlines} especificados na Tabela~\ref{tab:tarefas} ($50~\text{s}$ a $1~\text{min}$) e muito inferiores às constantes de tempo térmicas e higrométricas do ambiente. Ademais, o uso de variáveis de estado (\textit{flags}) assegurou a exclusão mútua no acesso aos atuadores, impedindo conflitos lógicos entre comandos manuais e rotinas automáticas.
+
+\section{Conclusão}
+
+O projeto atingiu plenamente os objetivos propostos ao transpor a modelagem conceitual de um sistema de climatização em tempo real para um protótipo funcional embarcado no Arduino Uno R3. Os ensaios em bancada validaram tanto a malha de controle discreta por histerese/limiares — comprovando a redução térmica convectiva e a elevação efetiva da umidade relativa via nebulização ultrassônica — quanto a responsividade da interface homem-máquina local.
+
+A análise empírica de desempenho temporal demonstrou que o escalonamento cíclico não-bloqueante garantiu o cumprimento estrito de todos os \textit{deadlines}, com \textit{High-Water Marks} estáveis e baixa dispersão estatística mesmo nas tarefas limitadas por protocolos de E/S (DHT22 e LCD). Como trabalhos futuros, sugere-se a substituição do controle liga-desliga por malhas PID com modulação por largura de pulso (PWM) para controle contínuo de velocidade do ventilador e o registro remoto de telemetria.
 
 \begin{thebibliography}{00}
 	\bibitem{b1} ASHRAE. Principles of Heating, Ventilating, and Air Conditioning. 10th ed.
-	\bibitem{b2} GRAND VIEW RESEARCH. Smart Home Security Market Report. Grand View Research, [2026]. Disponível em: https://www.grandviewresearch.com/industry-analysis/smart-home-security-market-report. Acesso em: 1 out. 2026.
-	\bibitem{b3} IMARC GROUP. Brazil Smart Home Market Size, Share, Trends and Forecast by Device Type, Application, Protocol and Region, 2025-2033. IMARC Group, [2026]. Disponível em: https://www.imarcgroup.com/brazil-smart-home-market. Acesso em: 1 out. 2026.
-	\bibitem{b4} OGATA, K. Discrete-time control systems. 2nd edition. Englewood Cliffs: Prentice Hall, 1995
-	\bibitem{b5} Oliveira, R. S. “Fundamentos dos Sistemas de Tempo Real” 2a Ed.,2020.
-	
+	\bibitem{b2} GRAND VIEW RESEARCH. Smart Home Security Market Report. Grand View Research, [2026]. Disponível em: \url{https://www.grandviewresearch.com/industry-analysis/smart-home-security-market-report}. Acesso em: 1 out. 2026.
+	\bibitem{b3} IMARC GROUP. Brazil Smart Home Market Size, Share, Trends and Forecast by Device Type, Application, Protocol and Region, 2025-2033. IMARC Group, [2026]. Disponível em: \url{https://www.imarcgroup.com/brazil-smart-home-market}. Acesso em: 1 out. 2026.
+	\bibitem{b4} OGATA, K. Discrete-time control systems. 2nd edition. Englewood Cliffs: Prentice Hall, 1995.
+	\bibitem{b5} Oliveira, R. S. ``Fundamentos dos Sistemas de Tempo Real'', 2ª Ed., 2020.
 \end{thebibliography}
-
 
 \end{document}
