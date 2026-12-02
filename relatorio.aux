@@ -2,7 +2,7 @@
 \providecommand\hyper@newdestlabel[2]{}
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
-\providecommand \babel@aux [2]{\global \let \babel@toc \@gobbletwo }
+\providecommand\babel@aux[2]{}
 \@nameuse{bbl@beforestart}
 \catcode `"\active 
 \babel@aux{brazil}{}
@@ -38,21 +38,29 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Análise Temporal e Perfilamento de Execução das Tarefas}{3}{subsection.4.3}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Comparação global dos tempos de execução entre as quatro tarefas implementadas no firmware do Arduino Uno.}}{4}{figure.2}\protected@file@percent }
 \newlabel{fig:comparacao_tarefas}{{2}{4}{Comparação global dos tempos de execução entre as quatro tarefas implementadas no firmware do Arduino Uno}{figure.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Evolução do \textit  {High-Water Mark} (WCET empírico) da tarefa de leitura do sensor DHT22 (\texttt  {read\_sensor\_t}).}}{4}{figure.3}\protected@file@percent }
-\newlabel{fig:sensor_hwm}{{3}{4}{Evolução do \textit {High-Water Mark} (WCET empírico) da tarefa de leitura do sensor DHT22 (\texttt {read\_sensor\_t})}{figure.3}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Série temporal do tempo de execução da tarefa de aquisição ambiental (\texttt  {read\_sensor\_t}).}}{4}{figure.4}\protected@file@percent }
-\newlabel{fig:sensor_serie}{{4}{4}{Série temporal do tempo de execução da tarefa de aquisição ambiental (\texttt {read\_sensor\_t})}{figure.4}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Evolução do \textit  {High-Water Mark} da tarefa de atualização do visor LCD 16x2 (\texttt  {display\_t}).}}{4}{figure.5}\protected@file@percent }
-\newlabel{fig:display_hwm}{{5}{4}{Evolução do \textit {High-Water Mark} da tarefa de atualização do visor LCD 16x2 (\texttt {display\_t})}{figure.5}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {V}Conclusão}{4}{section.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Histograma da rotina readSensor}}{4}{figure.3}\protected@file@percent }
+\newlabel{fig:hist_read_sensor}{{3}{4}{Histograma da rotina readSensor}{figure.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Histograma da rotina readInput}}{4}{figure.4}\protected@file@percent }
+\newlabel{fig:hist_read_input}{{4}{4}{Histograma da rotina readInput}{figure.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Histograma da rotina display}}{4}{figure.5}\protected@file@percent }
+\newlabel{fig:hist_display}{{5}{4}{Histograma da rotina display}{figure.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Histograma da rotina ToggleFanHum}}{4}{figure.6}\protected@file@percent }
+\newlabel{fig:hist_toggle}{{6}{4}{Histograma da rotina ToggleFanHum}{figure.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Evolução do \textit  {High-Water Mark} (WCET empírico) da tarefa de leitura do sensor DHT22 (\texttt  {read\_sensor\_t}).}}{5}{figure.7}\protected@file@percent }
+\newlabel{fig:sensor_hwm}{{7}{5}{Evolução do \textit {High-Water Mark} (WCET empírico) da tarefa de leitura do sensor DHT22 (\texttt {read\_sensor\_t})}{figure.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Série temporal do tempo de execução da tarefa de aquisição ambiental (\texttt  {read\_sensor\_t}).}}{5}{figure.8}\protected@file@percent }
+\newlabel{fig:sensor_serie}{{8}{5}{Série temporal do tempo de execução da tarefa de aquisição ambiental (\texttt {read\_sensor\_t})}{figure.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Evolução do \textit  {High-Water Mark} da tarefa de atualização do visor LCD 16x2 (\texttt  {display\_t}).}}{5}{figure.9}\protected@file@percent }
+\newlabel{fig:display_hwm}{{9}{5}{Evolução do \textit {High-Water Mark} da tarefa de atualização do visor LCD 16x2 (\texttt {display\_t})}{figure.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Distribuição e dispersão (\textit  {boxplot}) do tempo de execução da tarefa de acionamento dos atuadores (\texttt  {toggle\_fan\_hum\_t}).}}{5}{figure.10}\protected@file@percent }
+\newlabel{fig:atuador_box}{{10}{5}{Distribuição e dispersão (\textit {boxplot}) do tempo de execução da tarefa de acionamento dos atuadores (\texttt {toggle\_fan\_hum\_t})}{figure.10}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Executivo cíclico do sistema}}{5}{figure.11}\protected@file@percent }
+\newlabel{fig:executivo}{{11}{5}{Executivo cíclico do sistema}{figure.11}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {V}Conclusão}{5}{section.5}\protected@file@percent }
 \bibcite{b1}{1}
 \bibcite{b2}{2}
 \bibcite{b3}{3}
 \bibcite{b4}{4}
 \bibcite{b5}{5}
-\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Histograma da distribuição dos tempos de execução da tarefa de varredura dos botões da IHM (\texttt  {read\_input\_t}).}}{5}{figure.6}\protected@file@percent }
-\newlabel{fig:input_hist}{{6}{5}{Histograma da distribuição dos tempos de execução da tarefa de varredura dos botões da IHM (\texttt {read\_input\_t})}{figure.6}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Distribuição e dispersão (\textit  {boxplot}) do tempo de execução da tarefa de acionamento dos atuadores (\texttt  {toggle\_fan\_hum\_t}).}}{5}{figure.7}\protected@file@percent }
-\newlabel{fig:atuador_box}{{7}{5}{Distribuição e dispersão (\textit {boxplot}) do tempo de execução da tarefa de acionamento dos atuadores (\texttt {toggle\_fan\_hum\_t})}{figure.7}{}}
-\@writefile{toc}{\contentsline {section}{Refer\^encias}{5}{section*.1}\protected@file@percent }
-\gdef \@abspage@last{5}
+\@writefile{toc}{\contentsline {section}{Refer\^encias}{6}{section*.1}\protected@file@percent }
+\gdef \@abspage@last{6}

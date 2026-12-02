@@ -312,6 +312,38 @@ A Fig.~\ref{fig:comparacao_tarefas} apresenta o comparativo global dos tempos de
 \label{fig:comparacao_tarefas}
 \end{figure}
 
+Para as medições do projeto se utilizou o próprio arduino para se obter as medições dos valore das amostras de tempo de execução, o que na verdade não passa de uma estimativa para estes valores uma vez que não existem nenhuma garantia de isolamento entre as tarefas executadas. Além disso também não se realizou a medição de valores de tempo de resposta. Desta forma, os valores de HWM das medições fora tomados como aproximações do WCET. As figuras de ~\ref{fig:hist_read_sensor} a ~\ref{fig:comparacao_tarefas} mostram os histogramas com as frequências de tempo de execução de cada uma das rotinas.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\columnwidth]{gráficos/gráficos/histograma_read_sensor.png}
+	\caption{Histograma da rotina readSensor}
+	\label{fig:hist_read_sensor}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\columnwidth]{gráficos/gráficos/read_input_t_histograma.png}
+	\caption{Histograma da rotina readInput}
+	\label{fig:hist_read_input}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\columnwidth]{gráficos/gráficos/display_t_histograma.png}
+	\caption{Histograma da rotina display}
+	\label{fig:hist_display}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\columnwidth]{gráficos/gráficos/histograma_toggle_fan.png}
+	\caption{Histograma da rotina ToggleFanHum}
+	\label{fig:hist_toggle}
+\end{figure}
+
+
+
 Por constituir a tarefa mais onerosa do sistema devido ao protocolo serial \textit{single-wire} do DHT22, a rotina \texttt{read\_sensor\_t} foi avaliada tanto em termos do seu pico máximo acumulado (\textit{High-Water Mark}, Fig.~\ref{fig:sensor_hwm}) quanto de sua evolução temporal (Fig.~\ref{fig:sensor_serie}). A curva de \textit{High-Water Mark} estabiliza-se rapidamente após as primeiras amostras, fornecendo uma estimativa empírica segura para o WCET real da tarefa, enquanto a série temporal demonstra ausência de deriva crescente ou bloqueios prolongados.
 
 \begin{figure}[htbp]
@@ -337,14 +369,7 @@ De modo análogo, a tarefa \texttt{display\_t} apresenta um teto bem definido no
 \label{fig:display_hwm}
 \end{figure}
 
-Quanto às rotinas de interação e atuação, o histograma da tarefa \texttt{read\_input\_t} (Fig.~\ref{fig:input_hist}) evidencia uma distribuição fortemente concentrada em torno de valores mínimos, assegurando resposta imediata aos comandos do usuário sem interferir na periodicidade das demais tarefas. Já o diagrama de caixa (\textit{boxplot}) da tarefa \texttt{toggle\_fan\_hum\_t} (Fig.~\ref{fig:atuador_box}) confirma a baixa dispersão estatística na comutação dos pinos de controle do módulo relé, mesmo na presença de eventuais variações pontuais de execução.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\columnwidth]{gráficos/gráficos/read_input_t_histograma.png}
-\caption{Histograma da distribuição dos tempos de execução da tarefa de varredura dos botões da IHM (\texttt{read\_input\_t}).}
-\label{fig:input_hist}
-\end{figure}
+Quanto às rotinas de interação e atuação, o histograma da tarefa \texttt{read\_input\_t} (Fig.~\ref{fig:hist_read_input}) evidencia uma distribuição fortemente concentrada em torno de valores mínimos, assegurando resposta imediata aos comandos do usuário sem interferir na periodicidade das demais tarefas. Já o diagrama de caixa (\textit{boxplot}) da tarefa \texttt{toggle\_fan\_hum\_t} (Fig.~\ref{fig:atuador_box}) confirma a baixa dispersão estatística na comutação dos pinos de controle do módulo relé, mesmo na presença de eventuais variações pontuais de execução.
 
 \begin{figure}[htbp]
 \centering
@@ -354,6 +379,15 @@ Quanto às rotinas de interação e atuação, o histograma da tarefa \texttt{re
 \end{figure}
 
 Em todos os cenários analisados, os tempos máximos observados (\textit{High-Water Marks}) mantiveram-se ordens de grandeza abaixo dos \textit{deadlines} especificados na Tabela~\ref{tab:tarefas} ($50~\text{s}$ a $1~\text{min}$) e muito inferiores às constantes de tempo térmicas e higrométricas do ambiente. Ademais, o uso de variáveis de estado (\textit{flags}) assegurou a exclusão mútua no acesso aos atuadores, impedindo conflitos lógicos entre comandos manuais e rotinas automáticas.
+
+De acordo com esses dados obtidos a figura ~\ref{fig:executivo} mostra os valores de HWM para cada tarefa obtidos além de que não foi possível se obter o valor de pWCTE para a maioria das rotinas uma vez que o número de medições feitos foi insuficiente, além disso, o fato da amostragem ser muito espaçada entre os valores também contribuiu para este fato.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\columnwidth]{executivo.png}
+	\caption{Executivo cíclico do sistema}
+	\label{fig:executivo}
+\end{figure}
 
 \section{Conclusão}
 
